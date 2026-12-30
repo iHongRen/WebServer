@@ -121,10 +121,13 @@ export class StaticFiles {
         }
 
         // 读取文件
-        const buf = new ArrayBuffer(stat.size);
-        const file = fileIo.openSync(fullPath, fileIo.OpenMode.READ_ONLY);
-        fileIo.readSync(file.fd, buf);
-        fileIo.closeSync(file.fd);
+        const buf: ArrayBuffer = new ArrayBuffer(stat.size);
+        const file: fileIo.File = await fileIo.open(fullPath, fileIo.OpenMode.READ_ONLY);
+        try {
+          await fileIo.read(file.fd, buf);
+        } finally {
+          await fileIo.close(file.fd);
+        }
 
         // 设置响应头
         const mimeType = Utils.getMimeType(fullPath);
